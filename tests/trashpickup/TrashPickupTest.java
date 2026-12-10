@@ -50,6 +50,8 @@ public final class TrashPickupTest {
         events.add(event("2026-12-15", "PMD/Plastic"));                   // "plastic" matches PBD.
         events.add(event("2026-12-15", "Restafval"));                     // Same day, second type.
         events.add(event("2026-12-18T06:30:00Z", "Kerstbomen"));          // No type: the catch-all.
+        events.add(event("2026-12-24", "GFT"));                           // Organic again.
+        events.add(event("2026-12-24", "Papier"));                        // Paper again.
         events.add(event("2026-12-31", "Papier"));                        // Past 14 days.
         Map<String, Object> cal = Collections.singletonMap("events", events);
         Map<String, Object> result = new HashMap<>();
@@ -86,9 +88,9 @@ public final class TrashPickupTest {
     static void pickups() {
         long now = at(2026, 12, 10, 8, 47);
         List<Schedule.Event> events = Schedule.events(response(), "calendar.afval", AMS);
-        eq(7, events.size(), "all events read");
-        List<Map<String, Object>> p = Schedule.pickups(events, defaults(), now, AMS, Locale.UK, 14, 10);
-        eq(4, p.size(), "four pickup days within 14 days");
+        eq(9, events.size(), "all events read");
+        List<Map<String, Object>> p = Schedule.pickups(events, defaults(), now, AMS, Locale.UK, 14, 10, false);
+        eq(5, p.size(), "five pickup days within 14 days");
 
         Map<String, Object> today = p.get(0);
         eq("Today", today.get("day"), "today before 10:00");
@@ -110,16 +112,35 @@ public final class TrashPickupTest {
         Map<String, Object> other = p.get(3);
         eq("Kerstbomen", other.get("label"), "catch-all takes the title");
         eq("mdi:dump-truck", other.get("icon"), "catch-all icon");
+        eq("Organic & Paper", p.get(4).get("label"), "every pickup, the second round too");
+
+        // trash-card's event grouping: each type's next pickup only.
+        List<Map<String, Object>> next = Schedule.pickups(events, defaults(), now, AMS, Locale.UK, 14, 10, true);
+        eq(4, next.size(), "the second round of Organic and Paper is left out");
+        eq("Paper", next.get(0).get("label"), "paper today");
+        eq("Organic", next.get(1).get("label"), "organic tomorrow");
+        eq("PBD & General waste", next.get(2).get("label"), "same day, still one pill");
+        eq("Kerstbomen", next.get(3).get("label"), "each title of the catch-all counts as its own type");
+
+        // Shuffled events read the same.
+        List<Schedule.Event> shuffled = new ArrayList<>(events);
+        Collections.reverse(shuffled);
+        eq(next, Schedule.pickups(shuffled, defaults(), now, AMS, Locale.UK, 14, 10, true), "order of the events");
     }
 
     static void hideHour() {
         List<Schedule.Event> events = Schedule.events(response(), "calendar.afval", AMS);
-        List<Map<String, Object>> after = Schedule.pickups(events, defaults(), at(2026, 12, 10, 10, 0), AMS, Locale.UK, 14, 10);
+        List<Map<String, Object>> after = Schedule.pickups(events, defaults(), at(2026, 12, 10, 10, 0), AMS, Locale.UK, 14, 10, false);
         eq("Tomorrow", after.get(0).get("day"), "today's pickup goes at 10:00");
-        List<Map<String, Object>> never = Schedule.pickups(events, defaults(), at(2026, 12, 10, 22, 0), AMS, Locale.UK, 14, 24);
+        List<Map<String, Object>> nextAfter = Schedule.pickups(events, defaults(), at(2026, 12, 10, 10, 0), AMS, Locale.UK, 14, 10, true);
+        eq("Paper", nextAfter.get(nextAfter.size() - 1).get("label"), "then paper's next pickup takes its place");
+        eq("In 14 days", nextAfter.get(nextAfter.size() - 1).get("day"), "on the 24th");
+        List<Map<String, Object>> never = Schedule.pickups(events, defaults(), at(2026, 12, 10, 22, 0), AMS, Locale.UK, 14, 24, true);
         eq("Today", never.get(0).get("day"), "24 keeps it all day");
-        List<Map<String, Object>> shortWindow = Schedule.pickups(events, defaults(), at(2026, 12, 10, 8, 0), AMS, Locale.UK, 1, 10);
+        List<Map<String, Object>> shortWindow = Schedule.pickups(events, defaults(), at(2026, 12, 10, 8, 0), AMS, Locale.UK, 1, 10, true);
         eq(2, shortWindow.size(), "one day ahead: today and tomorrow");
+        List<Map<String, Object>> week = Schedule.pickups(events, defaults(), at(2026, 12, 10, 8, 0), AMS, Locale.UK, 7, 10, true);
+        eq(3, week.size(), "seven days ahead takes the 15th, not the 18th");
     }
 
     @SuppressWarnings("unchecked")
@@ -153,6 +174,9 @@ public final class TrashPickupTest {
         eq(Boolean.TRUE, card.get("ready"), "ready");
         List<Map<String, Object>> pickups = (List<Map<String, Object>>) card.get("pickups");
         eq("Paper", pickups.get(0).get("label"), "next pickup");
+        // Only Paper is set up here: the rest show under their own titles.
+        eq(5, pickups.size(), "every pickup day");
+        eq(4, ((List<?>) card.get("next")).size(), "each type's next: not the 24th, when all come again");
         check(host.status.startsWith("Next: Paper, today"), "status: " + host.status);
         int published = host.published.size();
 

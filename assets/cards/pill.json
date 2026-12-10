@@ -57,13 +57,14 @@
       }
      ]
     },
-    "visible": "=!(data.trash.ready == true) || data.trash.error != null || len((data.trash.pickups ?? [])) == 0"
+    "visible": "=!(data.trash.ready == true) || data.trash.error != null || len(((num(config.most) ?? 0) > 0 ? slice(((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []), 0, (num(config.most) ?? 0)) : ((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []))) == 0"
    },
    {
     "type": "repeat",
-    "items": "=(data.trash.pickups ?? [])",
+    "items": "=((num(config.most) ?? 0) > 0 ? slice(((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []), 0, (num(config.most) ?? 0)) : ((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []))",
     "as": "g",
-    "direction": "row",
+    "direction": "wrap",
+    "gap": 8,
     "template": {
      "type": "box",
      "height": "=size.row",
@@ -170,17 +171,16 @@
         }
        }
       ]
-     },
-     "visible": "=index < (config.count ?? 1)",
-     "margin": "=index > 0 ? [0, 0, 0, 8] : 0"
+     }
     },
-    "visible": "=data.trash.ready == true && len((data.trash.pickups ?? [])) > 0 && config.align != 'stretch'"
+    "visible": "=data.trash.ready == true && len(((num(config.most) ?? 0) > 0 ? slice(((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []), 0, (num(config.most) ?? 0)) : ((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []))) > 0 && config.align != 'stretch'"
    },
    {
     "type": "repeat",
-    "items": "=(data.trash.pickups ?? [])",
+    "items": "=((num(config.most) ?? 0) > 0 ? slice(((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []), 0, (num(config.most) ?? 0)) : ((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []))",
     "as": "g",
-    "direction": "row",
+    "direction": "column",
+    "gap": 8,
     "template": {
      "type": "box",
      "height": "=size.row",
@@ -288,12 +288,9 @@
         "flex": 1
        }
       ]
-     },
-     "visible": "=index < (config.count ?? 1)",
-     "margin": "=index > 0 ? [0, 0, 0, 8] : 0"
+     }
     },
-    "visible": "=data.trash.ready == true && len((data.trash.pickups ?? [])) > 0 && config.align == 'stretch'",
-    "fill": true
+    "visible": "=data.trash.ready == true && len(((num(config.most) ?? 0) > 0 ? slice(((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []), 0, (num(config.most) ?? 0)) : ((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? []))) > 0 && config.align == 'stretch'"
    }
   ]
  }

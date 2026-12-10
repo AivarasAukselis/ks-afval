@@ -138,13 +138,17 @@ final class Hub {
 
     private void publish() {
         long now = now();
+        // Every pickup, for the popup and cards set to show them all, and each type's next one, for the rest.
         List<Map<String, Object>> pickups = Schedule.pickups(events, types, now, TimeZone.getDefault(),
-            Locale.getDefault(), days, hideAfter);
+            Locale.getDefault(), days, hideAfter, false);
+        List<Map<String, Object>> next = Schedule.pickups(events, types, now, TimeZone.getDefault(),
+            Locale.getDefault(), days, hideAfter, true);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("ready", loaded);
         data.put("error", error);
         data.put("days", days);
         data.put("pickups", pickups);
+        data.put("next", next);
         // Only changes: the card draws again for each publish.
         if (!data.equals(lastData)) {
             lastData = data;

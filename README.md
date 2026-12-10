@@ -1,11 +1,12 @@
 # Trash Pickup
 
-A native dashboard card for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) that shows **what goes out next, and when**, as a pill in the waste type's color. Tap it for every pickup of the next two weeks.
+A native dashboard card for [Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite) that shows **what goes out next, and when**: the next pickup of each waste type as a pill in its color, as trash-card's chips do. Tap it for every pickup of the next two weeks.
 
 - Reads the pickups from any Home Assistant **calendar**, such as the ones Afvalbeheer and Waste Collection Schedule make.
 - Recognizes the waste type by words in the pickup's title (`gft`, `papier`, `pbd`, `restafval`...) and shows it with your name, icon and color. A type without words takes everything else, under the pickup's own title.
+- Pills sit side by side and wrap onto more lines when the card is narrow, or fill the card one per line.
 - Two types on the same day share one pill, their icons side by side like coins: **PBD & General waste**.
-- Once today's pickup has been collected (10:00 by default), the pill moves on to the next one.
+- Once today's pickup has been collected (10:00 by default), it makes way for that type's next pickup.
 
 ![A mock of the card](docs/mock.png)
 
@@ -59,11 +60,14 @@ Words are separated by commas, such as `pmd, plastic`, and case does not matter.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| Pickups to show | 1 | How many pickup days the card shows side by side, up to 4 |
+| Show | The next pickup of each type | Or **Every pickup** in the days ahead, the same type more than once |
+| At most | All in the days ahead | Or 1 to 4 pills. **1 pill** shows only the next pickup day |
 | When | Today, Tomorrow, In 3 days | Or the date (**Fri 11 Dec**, in the kiosk's language), or both |
 | Color | Fill the pill | Or **Icon only**: a pill in the card's color with the icon in the type's |
 | Show the waste type | On | Off shows only when |
-| Position | Centered | **Left**, or **Full width**: each pill as wide as its share of the card, with long names cut short |
+| Position | Centered, side by side | **Left, side by side**, or **Full width, one per line**, with long names cut short |
+
+The card is as tall as its pills: one line, or more when they wrap. A card added before 1.1.0 keeps the one row it had; turn on **Fit to content** under its **Size** to let it grow.
 
 A tap opens the popup with every pickup in the days ahead. The card's **Tap** setting can pick another action.
 
@@ -77,11 +81,11 @@ The defaults follow this [trash-card](https://github.com/idaho/hassio-trash-card
 | `next_days: 14` | **Look ahead (days)** |
 | `drop_todayevents_from: '10:00:00'` | **Hide today's pickup from (hour)** |
 | `pattern`, `label`, `icon`, `color` | **Waste types** |
-| `event_grouping: true` | Always: one pill per day |
+| `event_grouping: true` | **Show**: The next pickup of each type (`false`: Every pickup). Types on the same day share a pill |
 | `day_style: counter` | **When** |
 | `card_style: chip`, `color_mode: background` | The pill, **Color** |
-| `alignment_style: center` | **Position** |
-| `items_per_row: 1` | **Pickups to show** |
+| `alignment_style: center` | **Position**: Centered, side by side |
+| `items_per_row` | **Position**: Full width, one per line, for 1. trash-card uses it for its card style only, not for chips |
 | `with_label: true` | **Show the waste type** |
 | `refresh_rate: 60` | Not needed: the day texts change at midnight and the calendar is read again when it changes |
 
@@ -91,7 +95,7 @@ The plugin talks only to your Home Assistant, through Kiosk Satellite's connecti
 
 1. It reads the pickups with Home Assistant's `calendar.get_events` action, from the start of today to the end of the last day it looks ahead.
 2. It reads them again every 30 minutes, a few seconds after the calendar entity changes, and a minute after an error.
-3. It matches each pickup to a type, groups them by day and publishes them to the card. Each minute it works out Today, Tomorrow and In n days again, and drops today's pickup at the hour you set, without asking Home Assistant.
+3. It matches each pickup to a type, groups them by day and publishes them to the card twice: every pickup, and each type's next one. Each minute it works out Today, Tomorrow and In n days again, and drops today's pickup at the hour you set, without asking Home Assistant.
 
 The plugin's page in Plugin Manager shows the next pickup, or what went wrong. The **refresh** command reads the calendar at once; it can be mapped to a gesture or a dashboard button.
 
@@ -102,6 +106,8 @@ The plugin's page in Plugin Manager shows the next pickup, or what went wrong. T
 | Reading the calendar… stays | The plugin is off, or Kiosk Satellite cannot reach Home Assistant |
 | calendar.afval was not found in Home Assistant | Pick your calendar under **Pickup calendar** |
 | No pickups | The calendar has no events in the days ahead, or only one today after the hour it hides from |
+| Fewer pills than the calendar has | The others are past **Look ahead (days)**, or **At most** is set. With **Show** on the next pickup of each type, a type's later pickups are in the popup |
+| Only part of the pills show | The card has a fixed number of rows: turn on **Fit to content** under its **Size** |
 | The wrong icon or color | The pickup's title has words of an earlier type. Types are matched in order, so put the more specific one first |
 
 ## Development

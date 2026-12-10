@@ -7,10 +7,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.TreeMap;
 
@@ -113,34 +116,43 @@ final class Schedule {
 
     /**
      * The pickups from today on, one per day, at most {@code days} days ahead. Today's goes once the clock passes
-     * {@code hideAfter} (an hour, 24 for never).
+     * {@code hideAfter} (an hour, 24 for never). With {@code nextOfEach} only each type's next pickup counts, as
+     * trash-card's event grouping: a type without words, or no type, counts each title as a type of its own.
      */
     static List<Map<String, Object>> pickups(List<Event> events, List<Type> types, long now, TimeZone zone,
-                                             Locale locale, int days, int hideAfter) {
+                                             Locale locale, int days, int hideAfter, boolean nextOfEach) {
         Calendar c = Calendar.getInstance(zone);
         c.setTimeInMillis(now);
         int hour = c.get(Calendar.HOUR_OF_DAY);
+        List<Event> sorted = new ArrayList<>(events);
+        sorted.sort((a, b) -> a.day.compareTo(b.day));
+        Set<String> seenTypes = new HashSet<>();
         TreeMap<String, List<Map<String, Object>>> byDay = new TreeMap<>();
-        for (Event e : events) {
+        Map<Map<String, Object>, Integer> rank = new IdentityHashMap<>();
+        for (Event e : sorted) {
             int ahead = daysBetween(now, e.day, zone);
             if (ahead < 0 || ahead > days) continue;
             if (ahead == 0 && hideAfter < 24 && hour >= hideAfter) continue;
             Type t = match(e.summary, types);
             String name = t != null && t.name != null ? t.name : e.summary.isEmpty() ? "Pickup" : capitalize(e.summary);
+            String kind = t != null && !t.catchAll() ? "type:" + types.indexOf(t) : "title:" + name.toLowerCase(Locale.ROOT);
+            if (nextOfEach && !seenTypes.add(kind)) continue;
+            List<Map<String, Object>> items = byDay.computeIfAbsent(e.day, k -> new ArrayList<>());
+            boolean seen = false;
+            for (Map<String, Object> i : items) seen |= i.get("label").equals(name);
+            if (seen) continue;
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("label", name);
             item.put("icon", t != null ? t.icon : FALLBACK_ICON);
             item.put("color", t != null ? t.color : FALLBACK_COLOR);
-            List<Map<String, Object>> items = byDay.computeIfAbsent(e.day, k -> new ArrayList<>());
-            boolean seen = false;
-            for (Map<String, Object> i : items) seen |= i.get("label").equals(name);
-            if (!seen) items.add(item);
+            rank.put(item, t != null ? types.indexOf(t) : types.size());
+            items.add(item);
         }
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map.Entry<String, List<Map<String, Object>>> d : byDay.entrySet()) {
             List<Map<String, Object>> items = d.getValue();
             // The types' own order, as in the settings: the same pickup day always reads alike.
-            items.sort((a, b) -> Integer.compare(order(a, types), order(b, types)));
+            items.sort((a, b) -> Integer.compare(rank.get(a), rank.get(b)));
             int ahead = daysBetween(now, d.getKey(), zone);
             Map<String, Object> g = new LinkedHashMap<>();
             g.put("key", d.getKey());
@@ -156,14 +168,6 @@ final class Schedule {
             out.add(g);
         }
         return out;
-    }
-
-    private static int order(Map<String, Object> item, List<Type> types) {
-        for (int i = 0; i < types.size(); i++) {
-            Type t = types.get(i);
-            if (t.icon.equals(item.get("icon")) && t.color.equals(item.get("color"))) return i;
-        }
-        return types.size();
     }
 
     /** Whole local days from now's day to a yyyy-MM-dd day. */

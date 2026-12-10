@@ -3,11 +3,11 @@
   "apiVersion": 1,
   "id": "trash-pickup",
   "name": "Trash Pickup",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.10",
   "entryClass": "trashpickup.TrashPickupPlugin",
-  "description": "A native dashboard pill with the next trash pickup from a Home Assistant calendar: what goes out and when, in the waste type's color. Tap it for the pickups of the next two weeks.",
+  "description": "Native dashboard pills with the next trash pickups from a Home Assistant calendar: the next pickup of each waste type and when, in the type's color. Tap one for every pickup in the days ahead.",
   "author": "Aivaras Aukselis",
   "license": "Apache-2.0",
   "icon": "icon.png",
@@ -129,7 +129,7 @@
       {
         "key": "trash-pickup",
         "name": "Trash pickup",
-        "description": "The next trash pickup as a pill: what goes out and when. Tap it for the next two weeks.",
+        "description": "The next pickup of each waste type as pills, in its color. Tap for every pickup in the days ahead.",
         "icon": "mdi:trash-can-outline",
         "group": "information",
         "template": "cards/pill.json",
@@ -139,18 +139,53 @@
           "icon": "mdi:trash-can-outline"
         },
         "size": {
-          "columns": 6,
-          "rows": 1
+          "columns": 12,
+          "rows": "auto"
         },
         "settings": [
           {
-            "key": "count",
-            "type": "number",
-            "name": "Pickups to show",
-            "min": 1,
-            "max": 4,
-            "step": 1,
-            "default": 1
+            "key": "show",
+            "type": "select",
+            "name": "Show",
+            "default": "next",
+            "options": [
+              {
+                "value": "next",
+                "label": "The next pickup of each type"
+              },
+              {
+                "value": "all",
+                "label": "Every pickup"
+              }
+            ]
+          },
+          {
+            "key": "most",
+            "type": "select",
+            "name": "At most",
+            "default": "all",
+            "options": [
+              {
+                "value": "all",
+                "label": "All in the days ahead"
+              },
+              {
+                "value": "1",
+                "label": "1 pill: only the next pickup day"
+              },
+              {
+                "value": "2",
+                "label": "2 pills"
+              },
+              {
+                "value": "3",
+                "label": "3 pills"
+              },
+              {
+                "value": "4",
+                "label": "4 pills"
+              }
+            ]
           },
           {
             "key": "day_style",
@@ -202,15 +237,15 @@
             "options": [
               {
                 "value": "center",
-                "label": "Centered"
+                "label": "Centered, side by side"
               },
               {
                 "value": "left",
-                "label": "Left"
+                "label": "Left, side by side"
               },
               {
                 "value": "stretch",
-                "label": "Full width"
+                "label": "Full width, one per line"
               }
             ]
           }

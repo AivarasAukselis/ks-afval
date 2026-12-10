@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Aivaras Aukselis
-"""Writes the card's templates: assets/cards/pill.json, the pill on the dashboard, and assets/cards/schedule.json,
-the popup a tap on it opens. Edit them here, then run this script.
+"""Writes the card's templates: assets/cards/pill.json, the pills on the dashboard, and assets/cards/schedule.json,
+the popup a tap on them opens. Edit them here, then run this script.
 
-The pill draws its own shape ("shell": false) with the geometry of Kiosk Satellite's Pill card: as tall as a row,
+Each pill draws its own shape ("shell": false) with the geometry of Kiosk Satellite's Pill card: as tall as a row,
 fully rounded, its padding 12% of the height and a disc filling the rest, the color softened as a lit pill's.
 """
 import json
@@ -67,7 +67,10 @@ def listed(block, gap):
 T = "data.trash"
 READY = "data.trash.ready == true"
 PICKUPS = "(data.trash.pickups ?? [])"
-COUNT = "(config.count ?? 1)"
+# What the pills show: each type's next pickup, or every pickup, then at most as many pills as the card asks.
+CHOSEN = "((config.show == 'all' ? data.trash.pickups : data.trash.next) ?? [])"
+MOST = "(num(config.most) ?? 0)"
+SHOWN = "(" + MOST + " > 0 ? slice(" + CHOSEN + ", 0, " + MOST + ") : " + CHOSEN + ")"
 BG = "config.color_mode != 'icon'"
 PAD = "clamp(size.row * 0.12, 4, 8)"
 DISC = "(size.row - 2 * clamp(size.row * 0.12, 4, 8))"
@@ -133,14 +136,13 @@ def pickup_pill(g, stretch):
                 "=" + BG + " ? null : skin.border", stretch)
 
 
-def row_of_pills(stretch):
-    """The next pickups, side by side, each its own pill."""
-    item = {**pickup_pill("g", stretch), "visible": "=index < " + COUNT, "margin": "=index > 0 ? [0, 0, 0, 8] : 0"}
-    r = {"type": "repeat", "items": "=" + PICKUPS, "as": "g", "direction": "row", "template": item,
-         "visible": "=" + READY + " && len(" + PICKUPS + ") > 0 && config.align " + ("==" if stretch else "!=")
+def pills(stretch):
+    """The pickups, each its own pill: side by side, on as many lines as they need, as trash-card's chips; or one
+    per line across the card. The list is cut to size before it is drawn, so no hidden pill leaves a gap."""
+    r = {"type": "repeat", "items": "=" + SHOWN, "as": "g", "direction": "column" if stretch else "wrap", "gap": 8,
+         "template": pickup_pill("g", stretch),
+         "visible": "=" + READY + " && len(" + SHOWN + ") > 0 && config.align " + ("==" if stretch else "!=")
                     + " 'stretch'"}
-    if stretch:
-        r["fill"] = True
     return r
 
 
@@ -153,11 +155,11 @@ NOTICE = {**pill(NOTICE_DISC,
                  "=!(" + READY + ") ? 'Trash pickup' : (" + T + ".error != null ? 'Trash pickup' : 'No pickups')",
                  "=" + T + ".error ?? (!(" + READY + ") ? 'Reading the calendar…' : 'None in the next ' + " + T + ".days + ' days')",
                  "skin.card", "skin.border", False),
-          "visible": "=!(" + READY + ") || " + T + ".error != null || len(" + PICKUPS + ") == 0"}
+          "visible": "=!(" + READY + ") || " + T + ".error != null || len(" + SHOWN + ") == 0"}
 
 PILL = {
     "type": "box", "shell": False, "align": "=config.align == 'left' ? 'left' : 'center'",
-    "child": {"type": "column", "align": "center", "children": [NOTICE, row_of_pills(False), row_of_pills(True)]},
+    "child": {"type": "column", "align": "center", "children": [NOTICE, pills(False), pills(True)]},
 }
 
 # The popup: every pickup in the days ahead.
