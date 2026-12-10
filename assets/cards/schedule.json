@@ -1,0 +1,182 @@
+{
+ "type": "box",
+ "padding": "=size.inset ?? 12",
+ "child": {
+  "type": "column",
+  "children": [
+   {
+    "type": "text",
+    "text": "='Pickups in the next ' + (data.trash.days ?? 14) + ' days'",
+    "size": "=size.state",
+    "color": "skin.muted"
+   },
+   {
+    "type": "box",
+    "margin": [
+     16,
+     0,
+     0,
+     0
+    ],
+    "child": {
+     "type": "repeat",
+     "items": "=(data.trash.pickups ?? [])",
+     "as": "g",
+     "direction": "column",
+     "template": {
+      "type": "box",
+      "child": {
+       "type": "row",
+       "children": [
+        {
+         "type": "stack",
+         "width": "=(size.disc * 0.85) + (min(len(g.items), 3) - 1) * 30",
+         "height": "=(size.disc * 0.85)",
+         "children": [
+          {
+           "type": "box",
+           "position": {
+            "left": 60,
+            "top": 0
+           },
+           "width": "=(size.disc * 0.85)",
+           "height": "=(size.disc * 0.85)",
+           "radius": "=(size.disc * 0.85) / 2",
+           "align": "center",
+           "fill": "=mix(skin.card, g.items[2].color, 0.2)",
+           "border": "=len(g.items) > 1 ? (skin.card) : null",
+           "border_width": 2,
+           "child": {
+            "type": "icon",
+            "icon": "=g.items[2].icon",
+            "size": "=(size.disc * 0.85) * 0.55",
+            "color": "=g.items[2].color"
+           },
+           "visible": "=len(g.items) > 2"
+          },
+          {
+           "type": "box",
+           "position": {
+            "left": 30,
+            "top": 0
+           },
+           "width": "=(size.disc * 0.85)",
+           "height": "=(size.disc * 0.85)",
+           "radius": "=(size.disc * 0.85) / 2",
+           "align": "center",
+           "fill": "=mix(skin.card, g.items[1].color, 0.2)",
+           "border": "=len(g.items) > 1 ? (skin.card) : null",
+           "border_width": 2,
+           "child": {
+            "type": "icon",
+            "icon": "=g.items[1].icon",
+            "size": "=(size.disc * 0.85) * 0.55",
+            "color": "=g.items[1].color"
+           },
+           "visible": "=len(g.items) > 1"
+          },
+          {
+           "type": "box",
+           "position": {
+            "left": 0,
+            "top": 0
+           },
+           "width": "=(size.disc * 0.85)",
+           "height": "=(size.disc * 0.85)",
+           "radius": "=(size.disc * 0.85) / 2",
+           "align": "center",
+           "fill": "=mix(skin.card, g.items[0].color, 0.2)",
+           "border": "=len(g.items) > 1 ? (skin.card) : null",
+           "border_width": 2,
+           "child": {
+            "type": "icon",
+            "icon": "=g.items[0].icon",
+            "size": "=(size.disc * 0.85) * 0.55",
+            "color": "=g.items[0].color"
+           },
+           "visible": "=len(g.items) > 0"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "margin": [
+          0,
+          0,
+          0,
+          12
+         ],
+         "child": {
+          "type": "column",
+          "children": [
+           {
+            "type": "text",
+            "text": "=g.label",
+            "size": "=size.name",
+            "weight": "semibold",
+            "max_lines": 2
+           },
+           {
+            "type": "box",
+            "margin": [
+             2,
+             0,
+             0,
+             0
+            ],
+            "child": {
+             "type": "text",
+             "text": "=g.date",
+             "size": "=size.state",
+             "color": "skin.muted",
+             "max_lines": 1
+            }
+           }
+          ],
+          "align": "stretch"
+         },
+         "flex": 1
+        },
+        {
+         "type": "box",
+         "margin": [
+          0,
+          0,
+          0,
+          12
+         ],
+         "child": {
+          "type": "text",
+          "text": "=g.day",
+          "size": "=size.state",
+          "weight": "semibold",
+          "color": "=g.days <= 1 ? g.color : skin.muted"
+         }
+        }
+       ]
+      },
+      "margin": "=index > 0 ? [14, 0, 0, 0] : 0"
+     }
+    }
+   },
+   {
+    "type": "box",
+    "margin": [
+     16,
+     0,
+     0,
+     0
+    ],
+    "child": {
+     "type": "text",
+     "text": "=data.trash.error ?? (data.trash.ready == true ? 'No pickups in these days' : 'Reading the calendar…')",
+     "size": "=size.state",
+     "color": "skin.muted",
+     "max_lines": 3
+    },
+    "visible": "=!(data.trash.ready == true) || data.trash.error != null || len((data.trash.pickups ?? [])) == 0"
+   }
+  ],
+  "align": "stretch"
+ }
+}

@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "trash-pickup",
+  "name": "Trash Pickup",
+  "version": "1.0.0",
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.10",
+  "entryClass": "trashpickup.TrashPickupPlugin",
+  "description": "A native dashboard pill with the next trash pickup from a Home Assistant calendar: what goes out and when, in the waste type's color. Tap it for the pickups of the next two weeks.",
+  "author": "Aivaras Aukselis",
+  "license": "Apache-2.0",
+  "icon": "icon.png",
+  "capabilities": [
+    "dashboard.card",
+    "ha",
+    "host.read"
+  ],
+  "settings": [
+    {
+      "key": "calendar",
+      "type": "entity",
+      "title": "Pickup calendar",
+      "default": "calendar.afval",
+      "domains": [
+        "calendar"
+      ],
+      "description": "The calendar with the pickups, such as the one from Afvalbeheer or Waste Collection Schedule."
+    },
+    {
+      "key": "days",
+      "type": "number",
+      "title": "Look ahead (days)",
+      "default": 14,
+      "min": 1,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "key": "hideAfter",
+      "type": "number",
+      "title": "Hide today's pickup from (hour)",
+      "default": 10,
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "description": "Once it has been collected, today's pickup makes way for the next one. 24 keeps it all day."
+    },
+    {
+      "key": "types",
+      "type": "list",
+      "title": "Waste types",
+      "addTitle": "Add waste type",
+      "maxItems": 16,
+      "description": "Matched in order against the pickup's title. A type without words takes every pickup no other type matches.",
+      "row": {
+        "title": "name",
+        "subtitle": "match",
+        "icon": "icon"
+      },
+      "fields": [
+        {
+          "key": "name",
+          "type": "string",
+          "title": "Name",
+          "description": "Empty: the pickup's own title."
+        },
+        {
+          "key": "match",
+          "type": "string",
+          "title": "Words in the title",
+          "description": "Comma separated, such as gft, groente. Case does not matter."
+        },
+        {
+          "key": "icon",
+          "type": "icon",
+          "title": "Icon",
+          "default": "mdi:trash-can-outline"
+        },
+        {
+          "key": "color",
+          "type": "color",
+          "title": "Color",
+          "default": "#9E9E9E"
+        }
+      ],
+      "default": [
+        {
+          "name": "Organic",
+          "match": "gft",
+          "icon": "mdi:flower",
+          "color": "#CDDC39"
+        },
+        {
+          "name": "Paper",
+          "match": "papier",
+          "icon": "mdi:newspaper",
+          "color": "#2196F3"
+        },
+        {
+          "name": "PBD",
+          "match": "pbd",
+          "icon": "mdi:recycle-variant",
+          "color": "#FFC107"
+        },
+        {
+          "name": "General waste",
+          "match": "restafval",
+          "icon": "mdi:trash-can-outline",
+          "color": "#9E9E9E"
+        },
+        {
+          "name": "",
+          "match": "",
+          "icon": "mdi:dump-truck",
+          "color": "#926BC7"
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "id": "refresh",
+      "title": "Read the pickup calendar again"
+    }
+  ],
+  "dashboard": {
+    "cards": [
+      {
+        "key": "trash-pickup",
+        "name": "Trash pickup",
+        "description": "The next trash pickup as a pill: what goes out and when. Tap it for the next two weeks.",
+        "icon": "mdi:trash-can-outline",
+        "group": "information",
+        "template": "cards/pill.json",
+        "popup": {
+          "template": "cards/schedule.json",
+          "name": "Trash pickups",
+          "icon": "mdi:trash-can-outline"
+        },
+        "size": {
+          "columns": 6,
+          "rows": 1
+        },
+        "settings": [
+          {
+            "key": "count",
+            "type": "number",
+            "name": "Pickups to show",
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "default": 1
+          },
+          {
+            "key": "day_style",
+            "type": "select",
+            "name": "When",
+            "default": "counter",
+            "options": [
+              {
+                "value": "counter",
+                "label": "Today, Tomorrow, In 3 days"
+              },
+              {
+                "value": "date",
+                "label": "The date"
+              },
+              {
+                "value": "both",
+                "label": "Both"
+              }
+            ]
+          },
+          {
+            "key": "color_mode",
+            "type": "select",
+            "name": "Color",
+            "default": "background",
+            "options": [
+              {
+                "value": "background",
+                "label": "Fill the pill"
+              },
+              {
+                "value": "icon",
+                "label": "Icon only"
+              }
+            ]
+          },
+          {
+            "key": "show_label",
+            "type": "switch",
+            "name": "Show the waste type",
+            "default": true
+          },
+          {
+            "key": "align",
+            "type": "select",
+            "name": "Position",
+            "default": "center",
+            "options": [
+              {
+                "value": "center",
+                "label": "Centered"
+              },
+              {
+                "value": "left",
+                "label": "Left"
+              },
+              {
+                "value": "stretch",
+                "label": "Full width"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

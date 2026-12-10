@@ -1,0 +1,300 @@
+{
+ "type": "box",
+ "shell": false,
+ "align": "=config.align == 'left' ? 'left' : 'center'",
+ "child": {
+  "type": "column",
+  "align": "center",
+  "children": [
+   {
+    "type": "box",
+    "height": "=size.row",
+    "radius": "=size.row / 2",
+    "padding": "=[clamp(size.row * 0.12, 4, 8), clamp(size.row * 0.12, 4, 8) * 2.5, clamp(size.row * 0.12, 4, 8), clamp(size.row * 0.12, 4, 8)]",
+    "fill": "skin.card",
+    "border": "skin.border",
+    "child": {
+     "type": "row",
+     "children": [
+      {
+       "type": "box",
+       "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+       "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+       "radius": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) / 2",
+       "align": "center",
+       "fill": "skin.box",
+       "child": {
+        "type": "icon",
+        "icon": "mdi:trash-can-outline",
+        "size": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) * 0.55",
+        "color": "skin.muted"
+       }
+      },
+      {
+       "type": "box",
+       "margin": "=[0, 0, 0, clamp(size.row * 0.12, 4, 8) * 1.5]",
+       "child": {
+        "type": "column",
+        "children": [
+         {
+          "type": "text",
+          "text": "=!(data.trash.ready == true) ? 'Trash pickup' : (data.trash.error != null ? 'Trash pickup' : 'No pickups')",
+          "size": "=size.name",
+          "weight": "semibold",
+          "max_lines": 1
+         },
+         {
+          "type": "text",
+          "text": "=data.trash.error ?? (!(data.trash.ready == true) ? 'Reading the calendar…' : 'None in the next ' + data.trash.days + ' days')",
+          "size": "=size.state",
+          "color": "skin.muted",
+          "max_lines": 1,
+          "visible": "=(data.trash.error ?? (!(data.trash.ready == true) ? 'Reading the calendar…' : 'None in the next ' + data.trash.days + ' days')) != null"
+         }
+        ],
+        "align": "start"
+       }
+      }
+     ]
+    },
+    "visible": "=!(data.trash.ready == true) || data.trash.error != null || len((data.trash.pickups ?? [])) == 0"
+   },
+   {
+    "type": "repeat",
+    "items": "=(data.trash.pickups ?? [])",
+    "as": "g",
+    "direction": "row",
+    "template": {
+     "type": "box",
+     "height": "=size.row",
+     "radius": "=size.row / 2",
+     "padding": "=[clamp(size.row * 0.12, 4, 8), clamp(size.row * 0.12, 4, 8) * 2.5, clamp(size.row * 0.12, 4, 8), clamp(size.row * 0.12, 4, 8)]",
+     "fill": "=config.color_mode != 'icon' ? mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)) : skin.card",
+     "border": "=config.color_mode != 'icon' ? null : skin.border",
+     "child": {
+      "type": "row",
+      "children": [
+       {
+        "type": "stack",
+        "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) + (min(len(g.items), 3) - 1) * 30",
+        "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+        "children": [
+         {
+          "type": "box",
+          "position": {
+           "left": 60,
+           "top": 0
+          },
+          "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "radius": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) / 2",
+          "align": "center",
+          "fill": "=config.color_mode != 'icon' ? mix(mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)), skin.card, 0.85) : mix(skin.card, g.items[2].color, 0.2)",
+          "border": "=len(g.items) > 1 ? (config.color_mode != 'icon' ? mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)) : skin.card) : null",
+          "border_width": 2,
+          "child": {
+           "type": "icon",
+           "icon": "=g.items[2].icon",
+           "size": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) * 0.55",
+           "color": "=g.items[2].color"
+          },
+          "visible": "=len(g.items) > 2"
+         },
+         {
+          "type": "box",
+          "position": {
+           "left": 30,
+           "top": 0
+          },
+          "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "radius": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) / 2",
+          "align": "center",
+          "fill": "=config.color_mode != 'icon' ? mix(mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)), skin.card, 0.85) : mix(skin.card, g.items[1].color, 0.2)",
+          "border": "=len(g.items) > 1 ? (config.color_mode != 'icon' ? mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)) : skin.card) : null",
+          "border_width": 2,
+          "child": {
+           "type": "icon",
+           "icon": "=g.items[1].icon",
+           "size": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) * 0.55",
+           "color": "=g.items[1].color"
+          },
+          "visible": "=len(g.items) > 1"
+         },
+         {
+          "type": "box",
+          "position": {
+           "left": 0,
+           "top": 0
+          },
+          "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "radius": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) / 2",
+          "align": "center",
+          "fill": "=config.color_mode != 'icon' ? mix(mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)), skin.card, 0.85) : mix(skin.card, g.items[0].color, 0.2)",
+          "border": "=len(g.items) > 1 ? (config.color_mode != 'icon' ? mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)) : skin.card) : null",
+          "border_width": 2,
+          "child": {
+           "type": "icon",
+           "icon": "=g.items[0].icon",
+           "size": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) * 0.55",
+           "color": "=g.items[0].color"
+          },
+          "visible": "=len(g.items) > 0"
+         }
+        ]
+       },
+       {
+        "type": "box",
+        "margin": "=[0, 0, 0, clamp(size.row * 0.12, 4, 8) * 1.5]",
+        "child": {
+         "type": "column",
+         "children": [
+          {
+           "type": "text",
+           "text": "=config.show_label != false ? g.label : (config.day_style == 'date' ? g.date : (config.day_style == 'both' ? g.day + ' · ' + g.date : g.day))",
+           "size": "=size.name",
+           "weight": "semibold",
+           "max_lines": 1
+          },
+          {
+           "type": "text",
+           "text": "=config.show_label != false ? (config.day_style == 'date' ? g.date : (config.day_style == 'both' ? g.day + ' · ' + g.date : g.day)) : null",
+           "size": "=size.state",
+           "color": "skin.muted",
+           "max_lines": 1,
+           "visible": "=(config.show_label != false ? (config.day_style == 'date' ? g.date : (config.day_style == 'both' ? g.day + ' · ' + g.date : g.day)) : null) != null"
+          }
+         ],
+         "align": "start"
+        }
+       }
+      ]
+     },
+     "visible": "=index < (config.count ?? 1)",
+     "margin": "=index > 0 ? [0, 0, 0, 8] : 0"
+    },
+    "visible": "=data.trash.ready == true && len((data.trash.pickups ?? [])) > 0 && config.align != 'stretch'"
+   },
+   {
+    "type": "repeat",
+    "items": "=(data.trash.pickups ?? [])",
+    "as": "g",
+    "direction": "row",
+    "template": {
+     "type": "box",
+     "height": "=size.row",
+     "radius": "=size.row / 2",
+     "padding": "=[clamp(size.row * 0.12, 4, 8), clamp(size.row * 0.12, 4, 8) * 2.5, clamp(size.row * 0.12, 4, 8), clamp(size.row * 0.12, 4, 8)]",
+     "fill": "=config.color_mode != 'icon' ? mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)) : skin.card",
+     "border": "=config.color_mode != 'icon' ? null : skin.border",
+     "child": {
+      "type": "row",
+      "children": [
+       {
+        "type": "stack",
+        "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) + (min(len(g.items), 3) - 1) * 30",
+        "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+        "children": [
+         {
+          "type": "box",
+          "position": {
+           "left": 60,
+           "top": 0
+          },
+          "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "radius": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) / 2",
+          "align": "center",
+          "fill": "=config.color_mode != 'icon' ? mix(mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)), skin.card, 0.85) : mix(skin.card, g.items[2].color, 0.2)",
+          "border": "=len(g.items) > 1 ? (config.color_mode != 'icon' ? mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)) : skin.card) : null",
+          "border_width": 2,
+          "child": {
+           "type": "icon",
+           "icon": "=g.items[2].icon",
+           "size": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) * 0.55",
+           "color": "=g.items[2].color"
+          },
+          "visible": "=len(g.items) > 2"
+         },
+         {
+          "type": "box",
+          "position": {
+           "left": 30,
+           "top": 0
+          },
+          "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "radius": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) / 2",
+          "align": "center",
+          "fill": "=config.color_mode != 'icon' ? mix(mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)), skin.card, 0.85) : mix(skin.card, g.items[1].color, 0.2)",
+          "border": "=len(g.items) > 1 ? (config.color_mode != 'icon' ? mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)) : skin.card) : null",
+          "border_width": 2,
+          "child": {
+           "type": "icon",
+           "icon": "=g.items[1].icon",
+           "size": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) * 0.55",
+           "color": "=g.items[1].color"
+          },
+          "visible": "=len(g.items) > 1"
+         },
+         {
+          "type": "box",
+          "position": {
+           "left": 0,
+           "top": 0
+          },
+          "width": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "height": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8))",
+          "radius": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) / 2",
+          "align": "center",
+          "fill": "=config.color_mode != 'icon' ? mix(mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)), skin.card, 0.85) : mix(skin.card, g.items[0].color, 0.2)",
+          "border": "=len(g.items) > 1 ? (config.color_mode != 'icon' ? mix(skin.card, g.color, (skin.dark ? 0.42 : 0.32)) : skin.card) : null",
+          "border_width": 2,
+          "child": {
+           "type": "icon",
+           "icon": "=g.items[0].icon",
+           "size": "=(size.row - 2 * clamp(size.row * 0.12, 4, 8)) * 0.55",
+           "color": "=g.items[0].color"
+          },
+          "visible": "=len(g.items) > 0"
+         }
+        ]
+       },
+       {
+        "type": "box",
+        "margin": "=[0, 0, 0, clamp(size.row * 0.12, 4, 8) * 1.5]",
+        "child": {
+         "type": "column",
+         "children": [
+          {
+           "type": "text",
+           "text": "=config.show_label != false ? g.label : (config.day_style == 'date' ? g.date : (config.day_style == 'both' ? g.day + ' · ' + g.date : g.day))",
+           "size": "=size.name",
+           "weight": "semibold",
+           "max_lines": 1
+          },
+          {
+           "type": "text",
+           "text": "=config.show_label != false ? (config.day_style == 'date' ? g.date : (config.day_style == 'both' ? g.day + ' · ' + g.date : g.day)) : null",
+           "size": "=size.state",
+           "color": "skin.muted",
+           "max_lines": 1,
+           "visible": "=(config.show_label != false ? (config.day_style == 'date' ? g.date : (config.day_style == 'both' ? g.day + ' · ' + g.date : g.day)) : null) != null"
+          }
+         ],
+         "align": "start"
+        },
+        "flex": 1
+       }
+      ]
+     },
+     "visible": "=index < (config.count ?? 1)",
+     "margin": "=index > 0 ? [0, 0, 0, 8] : 0"
+    },
+    "visible": "=data.trash.ready == true && len((data.trash.pickups ?? [])) > 0 && config.align == 'stretch'",
+    "fill": true
+   }
+  ]
+ }
+}
